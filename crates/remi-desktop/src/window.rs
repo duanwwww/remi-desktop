@@ -151,9 +151,20 @@ pub fn show(window: &WebviewWindow, shown: bool) {
 
 /// Remi is square and the renderer refits itself to whatever it is given, so one number is the
 /// whole of a resize. Logical pixels, so a size means the same thing on a Retina display as off it.
+///
+/// ⚠️ The window is made resizable for the length of the resize. GTK on Wayland pins a
+/// non-resizable window's min and max size to its current size, so a `set_size` on it is clamped
+/// straight back and silently does nothing — X11 window managers let it through, which is why this
+/// only ever showed on Wayland. tao applies the three requests in order on the GTK thread.
 pub fn resize(window: &WebviewWindow, edge: f64) {
+    if let Err(err) = window.set_resizable(true) {
+        tracing::warn!("unlocking window size: {err}");
+    }
     if let Err(err) = window.set_size(LogicalSize::new(edge, edge)) {
         tracing::warn!("setting window size: {err}");
+    }
+    if let Err(err) = window.set_resizable(false) {
+        tracing::warn!("locking window size: {err}");
     }
 }
 
