@@ -5,6 +5,7 @@
 
 /** @type {Map<string, () => Promise<SpineBackend>>} */
 const backends = new Map([
+  ["3.8", () => import("./spine-3.8.js")],
   ["4.2", () => import("./spine-4.2.js")],
 ]);
 

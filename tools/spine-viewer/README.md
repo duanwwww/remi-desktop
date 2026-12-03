@@ -1,15 +1,13 @@
 # spine-viewer
 
-Preview the animations in `assets/pets/remi/spine` with Spine 4.2.
+Preview pet Spine animations across bundled packs.
 
-Two independent viewers, so a disagreement tells you where the fault is:
+Two viewers:
 
-| | what it is | trust |
+| | what it is | notes |
 |---|---|---|
-| **Rust** (`src/main.rs`) | macroquad + `rusty_spine` (official Spine 4.2 C runtime) | ✅ confirmed working on macOS 2026-09-08 |
-| **Web** (`web/index.html`) | the official `spine-player` widget, vendored | reference renderer |
-
-If they ever disagree, the web one is right — it's Esoteric's own player, not my drawing code.
+| **Web** (`web/index.html`) | uses the app's own `renderer/spine.js` (Spine 3.8 + 4.2) | switches between pets, supports 3.8 & 4.2 |
+| **Rust** (`src/main.rs`) | macroquad + `rusty_spine` (official Spine 4.2 C runtime) | Spine 4.2 only · confirmed working on macOS |
 
 ## Run the web one first (no build)
 
