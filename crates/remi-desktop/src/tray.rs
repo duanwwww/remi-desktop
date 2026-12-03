@@ -40,9 +40,8 @@ const ID: &str = "remi";
 ///
 /// Failure is not fatal: the pet herself still carries the same menu on a right-click, so a missing
 /// tray costs discoverability rather than the way out of the app.
-pub fn create(app: &AppHandle, character_icon: Option<Image<'static>>) {
-    let use_template = cfg!(target_os = "macos") && character_icon.is_none();
-    let icon = match character_icon.map_or_else(|| Image::from_bytes(ICON), Ok) {
+pub fn create(app: &AppHandle) {
+    let icon = match Image::from_bytes(ICON) {
         Ok(icon) => icon,
         Err(err) => return tracing::error!("decoding the menu bar icon: {err}"),
     };
@@ -56,7 +55,7 @@ pub fn create(app: &AppHandle, character_icon: Option<Image<'static>>) {
         .menu(&initial_menu)
         .icon(icon)
         // Only the built-in macOS glyph is a template; character artwork keeps its colours.
-        .icon_as_template(use_template)
+        .icon_as_template(cfg!(target_os = "macos"))
         .tooltip("Remi")
         .build(app);
 
@@ -64,6 +63,18 @@ pub fn create(app: &AppHandle, character_icon: Option<Image<'static>>) {
         Ok(_) => {}
         Err(err) => tracing::error!("creating the menu bar icon: {err}"),
     }
+}
+
+pub fn set_icon(app: &AppHandle, character_icon: Option<&Image<'_>>) -> tauri::Result<()> {
+    let Some(tray) = app.tray_by_id(ID) else {
+        return Ok(());
+    };
+    let is_template = cfg!(target_os = "macos") && character_icon.is_none();
+    let icon = match character_icon {
+        Some(icon) => icon.clone(),
+        None => Image::from_bytes(ICON)?,
+    };
+    tray.set_icon_with_as_template(Some(icon), is_template)
 }
 
 /// Rebuilds the tray's menu and hands the replacement to the OS.

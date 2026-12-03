@@ -121,7 +121,9 @@ and restart Remi. Remove that setting and restart to restore the built-in charac
 
 To prepare the Closure folder from your local [theme assets](https://github.com/ArknightsAssets/ArknightsAssets2/tree/727b9742c9f09db96e5365edfda5188752a8ab5e/assets/dyn/ui/autochess/autochessvariantskin/%5Buc%5Dac_s_closur/arts),
 copy the preset into a folder named `closure` and place `charspine/img_char_spine_outer.png`
-beside it. Keep the three files from `spine/` together. The following commands render
+beside it. Keep the skeleton, atlas and straight-alpha PNG from `spine/` together.
+The texture for this theme omits two transparent columns on the left and three rows at
+the top. The offset below restores its position on the atlas. The following commands render
 the full-body clips using a local copy of the [Spine 3.8 WebGL runtime](https://github.com/EsotericSoftware/spine-runtimes/blob/8b4844bd4b193ba9e54487ed397a777993cbad56/spine-ts/build/spine-webgl.js).
 Run them from the repository root, replacing the paths to your files as needed:
 
@@ -136,7 +138,9 @@ copy the finished `closure` folder.
 
 For another character, give its directory a new name and set `character_mod` to that
 name. The manifest's `default` image covers every state. Add entries under `[poses]`
-for individual expressions or animations. An optional top-level `icon` selects a PNG
+for individual expressions or animations. Each declared pose supplies its own movement.
+When a pose is absent or cannot load, Remi uses the default image and its built-in CSS
+movement for that state. An optional top-level `icon` selects a PNG up to 2048 × 2048
 for the tray, and `color_when_offline = true` keeps the pet in colour when no session
 is open. A lost connection still dims the pet.
 Images must sit beside the manifest, use PNG, GIF or WebP, and be at most 8 MiB each.

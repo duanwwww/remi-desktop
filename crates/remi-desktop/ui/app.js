@@ -1,7 +1,6 @@
 // Picks a renderer, mounts it, and feeds it states.
 //
-// Rust never learns which renderer is active — that is the point of the seam. This file is the
-// only thing on either side that selects the active renderer.
+// Renderer selection stays here. The native icons follow the character that actually mounted.
 
 /// `PetState`, serialised by serde as snake_case (remi-core `state.rs`). The order is the debug
 /// cycle order, which is why it reads as a turn rather than alphabetically.
@@ -42,7 +41,6 @@ async function mountRenderer(name, manifest) {
   renderer = module;
   document.body.dataset.renderer = name;
   document.body.toggleAttribute("data-color-when-offline", manifest?.color_when_offline === true);
-  return module;
 }
 
 const tauri = window.__TAURI__;
@@ -74,6 +72,13 @@ async function boot() {
 
   if (!renderer) await mountBuiltIn();
 
+  try {
+    await tauri?.core?.invoke("set_character_active", {
+      active: document.body.dataset.renderer === "character",
+    });
+  } catch (err) {
+    console.warn("could not update the native character icons:", err);
+  }
   await followPet();
 }
 
