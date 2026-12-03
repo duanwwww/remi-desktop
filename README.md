@@ -102,6 +102,30 @@ The tray needs AppIndicator (`libayatana-appindicator3-1` on Debian/Ubuntu, `lib
 
 `Remi-*-linux-x86_64.deb` and `.AppImage` are the pet as macOS and Windows ship her: Spine only. WebKitGTK does not always composite the transparent WebGL canvas that renderer draws into, and a pet that fails that way is invisible rather than merely ugly — she says so in a message on the window, but there is nothing to see. If that happens, install the `-gif-fallback` package instead: the same build plus 8.5 MiB of GIF art the renderer falls back to. The feature is off by default, so a local build has no GIF art unless you pass `--features gif-fallback` yourself.
 
+### Character mods
+
+On the machine displaying the pet, open Remi's configuration directory. Create it if needed.
+
+| Platform | Directory containing `config.toml` |
+| --- | --- |
+| Windows | `%APPDATA%\anything\remi\config` |
+| macOS | `~/Library/Application Support/moe.anything.remi` |
+| Linux | `$XDG_CONFIG_HOME/remi` or, by default, `~/.config/remi` |
+
+To use **Closure (可露希尔)**, copy the [Closure preset](mods/closure/mod.toml) into
+`mods/closure/mod.toml` inside that directory. Add your own transparent portrait named
+`img_char_spine_outer.png` beside the manifest. Set `character_mod = "closure"` at the
+top level of `config.toml` (above any table headers), then restart Remi. Remove that
+setting and restart to restore the built-in character. The preset includes configuration
+only; supply artwork you have permission to use.
+
+For another character, give its directory a new name and set `character_mod` to that
+name. The manifest's `default` image covers every state. Add entries under `[poses]`
+for individual expressions or animations; the Closure preset lists all nine state names.
+Images must sit beside the manifest, use PNG, GIF or WebP, and be at most 8 MiB each.
+Use ASCII letters, digits, hyphens and underscores for the directory and filename stems
+and lowercase extensions. Changes take effect on restart.
+
 ### Building from source
 
 Install Rust and your platform's native build tools. To build the desktop app, macOS needs Xcode Command Line Tools; Windows needs MSVC C++ build tools and WebView2.

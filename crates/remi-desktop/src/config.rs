@@ -20,6 +20,8 @@ const DEBOUNCE: Duration = Duration::from_secs(1);
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
     pub renderer: Renderer,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub character_mod: Option<String>,
     pub size: Size,
     pub selection: SelectionConfig,
     pub window: WindowConfig,
@@ -30,6 +32,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             renderer: Renderer::Spine,
+            character_mod: None,
             size: Size::default(),
             selection: SelectionConfig::Auto,
             window: WindowConfig::default(),

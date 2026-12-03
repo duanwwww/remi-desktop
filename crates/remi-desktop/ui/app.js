@@ -1,7 +1,7 @@
 // Picks a renderer, mounts it, and feeds it states.
 //
 // Rust never learns which renderer is active — that is the point of the seam. This file is the
-// only thing on either side that knows both exist.
+// only thing on either side that selects the active renderer.
 
 /// `PetState`, serialised by serde as snake_case (remi-core `state.rs`). The order is the debug
 /// cycle order, which is why it reads as a turn rather than alphabetically.
@@ -17,20 +17,28 @@ const STATES = [
   "offline",
 ];
 
-/// Dynamic so the fallback's module is never fetched unless it is actually used.
+/// Dynamic so only the active renderer and any fallback it needs are loaded.
 const RENDERERS = {
   spine: () => import("./renderer/spine.js"),
   gif: () => import("./renderer/gif.js"),
+  character: () => import("./renderer/character.js"),
 };
+const requested = new URLSearchParams(location.search).get("renderer");
+const preview = requested === "spine" || requested === "gif" ? requested : null;
 
 const root = document.getElementById("root");
 const label = document.getElementById("debug-label");
 let renderer = null;
 let state = "idle";
 
-async function mountRenderer(name) {
+async function mountRenderer(name, manifest) {
   const module = await RENDERERS[name]();
-  await module.mount(root);
+  try {
+    await module.mount(root, manifest);
+  } catch (err) {
+    module.dispose();
+    throw err;
+  }
   renderer = module;
   document.body.dataset.renderer = name;
   return module;
@@ -41,11 +49,10 @@ const tauri = window.__TAURI__;
 /// Rust only relays the `renderer` key from the config file; it does not decide.
 /// `?renderer=gif` overrides it, for trying the other one without editing config.
 async function chooseRenderer() {
-  const override = new URLSearchParams(location.search).get("renderer");
-  if (override in RENDERERS) return override;
+  if (preview) return preview;
   try {
     const configured = await tauri?.core?.invoke("renderer");
-    if (configured in RENDERERS) return configured;
+    if (configured === "spine" || configured === "gif") return configured;
   } catch (err) {
     console.warn("could not read the configured renderer:", err);
   }
@@ -53,8 +60,24 @@ async function chooseRenderer() {
 }
 
 async function boot() {
-  const choice = await chooseRenderer();
+  // An explicit preview of a built-in renderer takes precedence over the character mod.
+  if (!preview) {
+    try {
+      const manifest = await tauri?.core?.invoke("character_manifest");
+      if (manifest) await mountRenderer("character", manifest);
+    } catch (err) {
+      console.warn("could not load the character mod:", err);
+      show(`Character mod: ${err}`, 6000);
+    }
+  }
 
+  if (!renderer) await mountBuiltIn();
+
+  await followPet();
+}
+
+async function mountBuiltIn() {
+  const choice = await chooseRenderer();
   try {
     await mountRenderer(choice);
   } catch (err) {
@@ -65,7 +88,9 @@ async function boot() {
     await mountRenderer("gif");
     show(`renderer fell back to gif — ${err}`, 6000);
   }
+}
 
+async function followPet() {
   // Subscribe *before* asking for the current pose. The other order has a gap: a state change
   // landing between the two would be emitted to nobody and then not be in the answer either.
   await tauri?.event?.listen("pet://state", (event) => applyPayload(event.payload));

@@ -4,6 +4,7 @@
 //! below, or in `ui/`.
 
 mod bridge;
+mod character;
 mod config;
 mod menu;
 mod tray;
@@ -70,6 +71,10 @@ fn main() {
         .init();
 
     let loaded = Config::load();
+    let character = loaded
+        .character_mod
+        .as_deref()
+        .map(character::Package::load);
     let selection = loaded.selection.to_selection();
     let connections = loaded.connections.clone();
     // Shared because two things write to it: the window, as the user drags the pet, and the
@@ -85,8 +90,11 @@ fn main() {
     let builder = builder.plugin(tauri_nspanel::init());
 
     builder
+        .manage(character)
         .invoke_handler(tauri::generate_handler![
             renderer,
+            character::character_manifest,
+            character::character_image,
             pet_state,
             context_menu,
             change_size

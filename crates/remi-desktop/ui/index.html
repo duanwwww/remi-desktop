@@ -45,6 +45,20 @@
     opacity: 0.45;
   }
 
+  /* Small movements keep a single-portrait mod legible between agent actions. */
+  @media (prefers-reduced-motion: no-preference) {
+    body[data-state="thinking"] .portrait { animation: ponder 2.8s ease-in-out infinite alternate; }
+    body[data-state="viewing"] .portrait { transform: rotate(-3deg); }
+    body[data-state="writing"] .portrait,
+    body[data-state="replying"] .portrait { animation: tap .52s ease-in-out infinite alternate; }
+    body[data-state="waiting_for_input"] .portrait { animation: lift 1.3s ease-in-out infinite alternate; }
+    body[data-state="proud"] .portrait { animation: lift .35s ease-out 2 alternate; }
+    body[data-state="background"] .portrait { animation: tap 2.2s ease-in-out infinite alternate; }
+  }
+  @keyframes ponder { to { transform: rotate(3deg); } }
+  @keyframes tap { to { transform: translateY(-1.5%); } }
+  @keyframes lift { to { transform: translateY(-4%); } }
+
   /* Debug caption for the M2 state keys. Invisible until something is shown. */
   #debug-label {
     position: fixed;

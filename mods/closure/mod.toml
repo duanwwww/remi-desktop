@@ -1,0 +1,14 @@
+# Put your own Closure (可露希尔) portrait beside this file.
+default = "img_char_spine_outer.png"
+
+# Uncomment entries for any additional frames or animations you have.
+[poses]
+# thinking = "thinking.png"
+# viewing = "viewing.png"
+# writing = "writing.gif"
+# replying = "writing.gif"
+# waiting_for_input = "waiting.png"
+# proud = "proud.webp"
+# idle = "idle.png"
+# background = "background.png"
+# offline = "offline.png"

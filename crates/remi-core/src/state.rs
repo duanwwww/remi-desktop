@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 /// What Remi is shown doing for a session.
-#[derive(Copy, Clone, Eq, PartialEq, Debug, Serialize, Deserialize)]
+#[derive(Copy, Clone, Eq, PartialEq, Hash, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PetState {
     /// Working out what to do next.
