@@ -4,17 +4,18 @@ There is no build step, so third-party JS is committed here rather than installe
 
 | file | what | provenance |
 |---|---|---|
-| `spine-webgl.js` | Esoteric Software's official Spine WebGL runtime, IIFE build — defines the global `spine` | `@esotericsoftware/spine-webgl@4.2.120`, `dist/iife/spine-webgl.min.js`, fetched from unpkg 2026-09-14 |
+| `spine-webgl.js` | Esoteric Software's official Spine WebGL IIFE build with an ES module export for `spine` | `@esotericsoftware/spine-webgl@4.2.120`, `dist/iife/spine-webgl.min.js`, fetched from unpkg 2026-09-14 |
 
-`sha256(spine-webgl.js) = 9e495034588d2195c379422df37151a0750f79e2f4211434ca482520da3df6e0`
+`sha256(spine-webgl.js) = dfab49d58ff01b7ba4cf037ecb5f1385a4d8306649e1ea452817cac4d1b7fcae`
 
-**The major/minor must stay `4.2`.** The asset was exported from Spine 4.2.43 and uses physics
-constraints, which are a 4.2 feature: a 4.1 runtime rejects the file outright, and a 4.3 runtime
-is a different skeleton format again. `4.2-latest` is the tag to track.
+The 4.2 adapter uses this runtime for exports from Spine 4.2.x. Remi was exported from
+Spine 4.2.43 and uses physics constraints. The module export keeps the runtime namespace
+local to the adapter.
 
 To update:
 
 ```sh
 curl -sSL -o crates/remi-desktop/ui/vendor/spine-webgl.js \
   https://unpkg.com/@esotericsoftware/spine-webgl@4.2.120/dist/iife/spine-webgl.min.js
+printf 'export { spine };\n' >> crates/remi-desktop/ui/vendor/spine-webgl.js
 ```

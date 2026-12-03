@@ -1,6 +1,6 @@
 # spine-viewer
 
-Preview the animations in `assets/spine-asset` with Spine 4.2.
+Preview the animations in `assets/pets/remi/spine` with Spine 4.2.
 
 Two independent viewers, so a disagreement tells you where the fault is:
 
@@ -26,8 +26,8 @@ HTTP so the runtime can fetch the atlas and textures.
 
 ```sh
 cd tools/spine-viewer
-cargo run --release            # defaults to ../../assets/spine-asset
-cargo run --release -- /path/to/other/spine-asset
+cargo run --release            # defaults to ../../assets/pets/remi/spine
+cargo run --release -- /path/to/other/spine-export
 ```
 
 `1`-`8` or arrows switch animation · `space` pause · `[` `]` speed · `L` loop ·

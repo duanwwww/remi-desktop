@@ -1,4 +1,5 @@
-import { mount, setState } from "./renderer/spine.js";
+import { loadPetPack } from "./pet-pack.js";
+import { mount } from "./renderer/spine.js";
 
 /// `PetState`, serialised by serde as snake_case (remi-core `state.rs`). The order is the debug
 /// cycle order, which is why it reads as a turn rather than alphabetically.
@@ -17,14 +18,33 @@ const STATES = [
 const root = document.getElementById("root");
 const label = document.getElementById("debug-label");
 let state = "idle";
+let hasApplied = false;
+let pack;
+let player;
 const tauri = window.__TAURI__;
 
 async function boot() {
-  await mount(root);
+  const selection = await tauri?.core?.invoke("pet_selection");
+  pack = await loadPetPack(selection);
+  try {
+    player = await mount(root, pack.asset, pack.poses);
+  } catch (err) {
+    throw new Error(`Pet "${pack.id}": ${err.message}`, { cause: err });
+  }
 
   // Subscribe *before* asking for the current pose. The other order has a gap: a state change
   // landing between the two would be emitted to nobody and then not be in the answer either.
-  await tauri?.event?.listen("pet://state", (event) => applyPayload(event.payload));
+  let receivedState = false;
+  let unlisten;
+  try {
+    unlisten = await tauri?.event?.listen("pet://state", (event) => {
+      receivedState = true;
+      applyPayload(event.payload);
+    });
+  } catch (err) {
+    player.dispose();
+    throw err;
+  }
 
   // Then ask, because Tauri drops events that have no listener yet — the pet's first pose is
   // usually emitted while this page is still parsing, and a late reader must still be able to see
@@ -35,9 +55,13 @@ async function boot() {
   } catch (err) {
     console.warn("could not read the current pet state:", err);
   }
-  // Not blended: there is nothing to blend from.
-  applyPayload(first ?? { state }, { transition: false });
+  if (!receivedState) applyPayload(first ?? { state });
 
+  window.addEventListener("pagehide", (event) => {
+    if (event.persisted) return;
+    unlisten?.();
+    player.dispose();
+  });
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("contextmenu", onContextMenu);
   window.addEventListener("mouseup", onContextMenuMouseUp);
@@ -50,10 +74,10 @@ async function boot() {
 
 /// Everything one `pet://state` carries: the pose, and whether that pose is still being heard.
 /// Rust decides both — this only draws them.
-function applyPayload(payload, opts) {
+function applyPayload(payload, options) {
   if (!payload) return;
   setLive(payload.live !== false);
-  apply(payload.state, opts);
+  apply(payload.state, options);
 }
 
 /// Grey and dim her while the shown session's connection is not delivering (see index.html). The
@@ -63,15 +87,13 @@ function setLive(live) {
   document.body.dataset.live = live ? "true" : "false";
 }
 
-function apply(next, opts) {
-  if (!next || !STATES.includes(next)) {
-    console.warn("ignoring unknown pet state:", next);
-    return;
-  }
-  state = next;
+function apply(next, options) {
+  state = typeof next === "string" && next ? next : "idle";
   // The window applies the grey `offline` treatment in index.html.
-  document.body.dataset.state = next;
-  setState(next, opts);
+  document.body.dataset.state = state;
+  const transition = options?.transition ?? hasApplied;
+  hasApplied = true;
+  player.play(pack.poseFor(state), { transition });
 }
 
 /// Right-clicking Remi opens the session menu. A webview cannot draw a native menu, so all this
@@ -143,12 +165,13 @@ function onKeyDown(event) {
 
   let next = null;
   const digit = Number.parseInt(event.key, 10);
+  const current = Math.max(0, STATES.indexOf(state));
   if (digit >= 1 && digit <= STATES.length) {
     next = STATES[digit - 1];
   } else if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-    next = STATES[(STATES.indexOf(state) + 1) % STATES.length];
+    next = STATES[(current + 1) % STATES.length];
   } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-    next = STATES[(STATES.indexOf(state) + STATES.length - 1) % STATES.length];
+    next = STATES[(current + STATES.length - 1) % STATES.length];
   }
   if (!next) return;
 

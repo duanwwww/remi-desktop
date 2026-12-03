@@ -11,6 +11,7 @@ mod window;
 
 use std::sync::{Arc, Mutex};
 
+use serde::Serialize;
 use tauri::{LogicalPosition, Manager};
 
 use crate::bridge::{Bridge, StatePayload};
@@ -20,6 +21,21 @@ use crate::config::{Config, Saver};
 #[tauri::command]
 fn pet_state(bridge: tauri::State<'_, Bridge>) -> StatePayload {
     bridge.current()
+}
+
+#[derive(Serialize)]
+struct PetSelection {
+    requested: String,
+    fallback: &'static str,
+}
+
+/// The configured pet and the default to use when that pack is unavailable.
+#[tauri::command]
+fn pet_selection(config: tauri::State<'_, Arc<Mutex<Config>>>) -> PetSelection {
+    PetSelection {
+        requested: config.lock().expect("config mutex poisoned").pet.clone(),
+        fallback: Config::DEFAULT_PET,
+    }
 }
 
 /// Opens the session menu, which `ui/app.js` asks for when the pet is right-clicked. A webview
@@ -76,6 +92,7 @@ fn main() {
     builder
         .invoke_handler(tauri::generate_handler![
             pet_state,
+            pet_selection,
             context_menu,
             change_size
         ])

@@ -34,6 +34,8 @@ tauri-nspanel = "2.1"
 gdk = "0.18.2"
 
 [build-dependencies]
+serde.workspace = true
+serde_json.workspace = true
 tauri-build = { version = "2.6.3", features = [] }
 
 # tauri / tauri-build are added on the Mac — they stay local to this crate, since nothing

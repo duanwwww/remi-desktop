@@ -26,6 +26,7 @@ pub struct Config {
         deserialize_with = "ignore_legacy_renderer"
     )]
     _legacy_renderer: (),
+    pub pet: String,
     pub size: Size,
     pub selection: SelectionConfig,
     pub window: WindowConfig,
@@ -36,6 +37,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             _legacy_renderer: (),
+            pet: Self::DEFAULT_PET.into(),
             size: Size::default(),
             selection: SelectionConfig::Auto,
             window: WindowConfig::default(),
@@ -228,6 +230,8 @@ pub enum ConnectionKind {
 }
 
 impl Config {
+    pub const DEFAULT_PET: &str = "remi";
+
     pub fn path() -> Option<PathBuf> {
         let dirs = ProjectDirs::from("moe", "anything", "remi")?;
         Some(dirs.config_dir().join("config.toml"))
@@ -371,6 +375,9 @@ mod tests {
             host = "work.example"
         "#;
         let expected: Config = toml::from_str(settings).unwrap();
+        assert_eq!(expected.pet, "remi");
+        let selected: Config = toml::from_str(&format!("pet = \"other\"\n{settings}")).unwrap();
+        assert_eq!(selected.pet, "other");
         for renderer in ["spine", "gif", "unrecognized"] {
             let old = format!("renderer = {renderer:?}\n{settings}");
             let config: Config = toml::from_str(&old).unwrap();
