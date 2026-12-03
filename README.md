@@ -112,16 +112,33 @@ On the machine displaying the pet, open Remi's configuration directory. Create i
 | macOS | `~/Library/Application Support/moe.anything.remi` |
 | Linux | `$XDG_CONFIG_HOME/remi` or, by default, `~/.config/remi` |
 
-To use **Closure (可露希尔)**, copy the [Closure preset](mods/closure/mod.toml) into
-`mods/closure/mod.toml` inside that directory. Add your own transparent portrait named
-`img_char_spine_outer.png` beside the manifest. Set `character_mod = "closure"` at the
-top level of `config.toml` (above any table headers), then restart Remi. Remove that
-setting and restart to restore the built-in character. The preset includes configuration
-only; supply artwork you have permission to use.
+The [Closure preset](mods/closure/mod.toml) uses the full-body animations from her
+Stronghold Protocol theme (卫戍协议). She talks while the agent replies, celebrates when
+it finishes and stays in colour at rest. Her half-body portrait serves as the icon.
+Put the prepared `closure` folder in `mods/` inside the configuration directory.
+Set `character_mod = "closure"` at the top of `config.toml`, above any table headers,
+and restart Remi. Remove that setting and restart to restore the built-in character.
+
+To prepare the Closure folder from your local [theme assets](https://github.com/ArknightsAssets/ArknightsAssets2/tree/727b9742c9f09db96e5365edfda5188752a8ab5e/assets/dyn/ui/autochess/autochessvariantskin/%5Buc%5Dac_s_closur/arts),
+copy the preset into a folder named `closure` and place `charspine/img_char_spine_outer.png`
+beside it. Keep the three files from `spine/` together. The following commands render
+the full-body clips using a local copy of the [Spine 3.8 WebGL runtime](https://github.com/EsotericSoftware/spine-runtimes/blob/8b4844bd4b193ba9e54487ed397a777993cbad56/spine-ts/build/spine-webgl.js).
+Run them from the repository root, replacing the paths to your files as needed:
+
+```sh
+python -m pip install Pillow playwright
+python -m playwright install chromium
+python tools/render-spine38.py --skeleton spine/ac_s_closur_spine.asset --atlas spine/ac_s_closur_spine.atlas --texture-offset 2 3 --runtime spine-webgl.js --output closure Idle Talk Happy Interact Sad_Idle Special_A Special_B
+```
+
+Only the person preparing the pack needs these tools. To use it on another machine,
+copy the finished `closure` folder.
 
 For another character, give its directory a new name and set `character_mod` to that
 name. The manifest's `default` image covers every state. Add entries under `[poses]`
-for individual expressions or animations; the Closure preset lists all nine state names.
+for individual expressions or animations. An optional top-level `icon` selects a PNG
+for the tray, and `color_when_offline = true` keeps the pet in colour when no session
+is open. A lost connection still dims the pet.
 Images must sit beside the manifest, use PNG, GIF or WebP, and be at most 8 MiB each.
 Use ASCII letters, digits, hyphens and underscores for the directory and filename stems
 and lowercase extensions. Changes take effect on restart.

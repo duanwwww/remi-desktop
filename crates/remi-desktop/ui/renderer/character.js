@@ -1,7 +1,7 @@
 // A package supplies one portrait and any number of state-specific poses. Rust reads the
 // declared files. Blob URLs let every system webview display them without filesystem access.
 const images = new Map();
-let portrait, element, poses;
+let portrait, element, poses, movePortrait;
 let generation = 0;
 
 function load(name) {
@@ -29,6 +29,8 @@ function load(name) {
 
 export async function mount(rootEl, manifest) {
   portrait = await load(manifest.default);
+  // GIF and WebP defaults can carry their own motion, just like state-specific animations.
+  movePortrait = manifest.default.endsWith(".png");
   poses = manifest.poses;
   element = new Image();
   element.alt = "";
@@ -49,7 +51,7 @@ export async function setState(state) {
   }
   if (request !== generation || !element) return;
   if (element.src !== url) element.src = url;
-  element.classList.toggle("portrait", url === portrait);
+  element.classList.toggle("portrait", movePortrait && url === portrait);
 }
 
 export function dispose() {

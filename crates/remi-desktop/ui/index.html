@@ -27,9 +27,7 @@
      colour is what says it is a memory and not a feed. Rust decides *whether* — `live` in the
      `pet://state` payload; this only draws it.
 
-     Offline: no session at all, so Remi rests. She is greyed rather than hidden because there is
-     no tray yet (`menu.rs`) and the session menu is reachable only by right-clicking her — a pet
-     that fades out when the last session ends is a pet with no way back.
+     Offline: no session at all. Character packs can keep their resting pose in colour.
 
      Remi keeps moving in both, because grey and moving is more noticeable from across the room
      than frozen and coloured — and frozen is what this replaces: `offline` used to empty the
@@ -40,7 +38,7 @@
      does, so both get it for free and the three-function seam (plan §5.3) stays three
      functions. */
   body[data-live="false"] > #root > *,
-  body[data-state="offline"] > #root > * {
+  body[data-state="offline"]:not([data-color-when-offline]) > #root > * {
     filter: grayscale(1);
     opacity: 0.45;
   }

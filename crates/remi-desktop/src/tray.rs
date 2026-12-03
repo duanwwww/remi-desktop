@@ -40,8 +40,9 @@ const ID: &str = "remi";
 ///
 /// Failure is not fatal: the pet herself still carries the same menu on a right-click, so a missing
 /// tray costs discoverability rather than the way out of the app.
-pub fn create(app: &AppHandle) {
-    let icon = match Image::from_bytes(ICON) {
+pub fn create(app: &AppHandle, character_icon: Option<Image<'static>>) {
+    let use_template = cfg!(target_os = "macos") && character_icon.is_none();
+    let icon = match character_icon.map_or_else(|| Image::from_bytes(ICON), Ok) {
         Ok(icon) => icon,
         Err(err) => return tracing::error!("decoding the menu bar icon: {err}"),
     };
@@ -54,12 +55,8 @@ pub fn create(app: &AppHandle) {
     let built = TrayIconBuilder::with_id(ID)
         .menu(&initial_menu)
         .icon(icon)
-        // On macOS the glyph is one flat black shape on transparency precisely so this can be
-        // true: as a template it is tinted to match the bar, correct in light and dark and dimmed
-        // when the bar is inactive. Elsewhere the flag is ignored outright rather than honoured
-        // differently, so it is declared false to match the coloured icon those platforms load —
-        // claiming template of an icon nobody will treat as one only misleads the next reader.
-        .icon_as_template(cfg!(target_os = "macos"))
+        // Only the built-in macOS glyph is a template; character artwork keeps its colours.
+        .icon_as_template(use_template)
         .tooltip("Remi")
         .build(app);
 

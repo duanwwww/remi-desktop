@@ -75,6 +75,15 @@ fn main() {
         .character_mod
         .as_deref()
         .map(character::Package::load);
+    let character_icon = character
+        .as_ref()
+        .and_then(|p| p.as_ref().ok())
+        .and_then(|p| {
+            p.icon().unwrap_or_else(|err| {
+                tracing::warn!("loading character icon: {err}");
+                None
+            })
+        });
     let selection = loaded.selection.to_selection();
     let connections = loaded.connections.clone();
     // Shared because two things write to it: the window, as the user drags the pet, and the
@@ -119,9 +128,14 @@ fn main() {
             app.on_menu_event(|app, event| menu::on_event(app, event.id().as_ref()));
 
             // After the bridge, since the tray's first menu is built from the registry.
-            tray::create(app.handle());
-
+            tray::create(app.handle(), character_icon.clone());
             if let Some(pet) = window::pet(app.handle()) {
+                #[cfg(not(target_os = "macos"))]
+                if let Some(icon) = character_icon
+                    && let Err(err) = pet.set_icon(icon)
+                {
+                    tracing::warn!("setting the character window icon: {err}");
+                }
                 window::configure(&pet, &config, saver);
             }
             Ok(())

@@ -41,6 +41,7 @@ async function mountRenderer(name, manifest) {
   }
   renderer = module;
   document.body.dataset.renderer = name;
+  document.body.toggleAttribute("data-color-when-offline", manifest?.color_when_offline === true);
   return module;
 }
 

@@ -1,14 +1,15 @@
-# Put your own Closure (可露希尔) portrait beside this file.
-default = "img_char_spine_outer.png"
+# Clip names match the animations in the Stronghold Protocol Closure skeleton.
+default = "Idle.webp"
+icon = "img_char_spine_outer.png"
+color_when_offline = true
 
-# Uncomment entries for any additional frames or animations you have.
 [poses]
-# thinking = "thinking.png"
-# viewing = "viewing.png"
-# writing = "writing.gif"
-# replying = "writing.gif"
-# waiting_for_input = "waiting.png"
-# proud = "proud.webp"
-# idle = "idle.png"
-# background = "background.png"
-# offline = "offline.png"
+idle = "Idle.webp"
+thinking = "Special_A.webp"
+viewing = "Interact.webp"
+writing = "Special_B.webp"
+replying = "Talk.webp"
+waiting_for_input = "Sad_Idle.webp"
+proud = "Happy.webp"
+background = "Idle.webp"
+offline = "Idle.webp"
