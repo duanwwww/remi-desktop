@@ -93,7 +93,12 @@ function Assert-Checksum($file, $asset, $sumsFile) {
 # The install directory ends up inside a hook command line, and Codex runs its Windows override
 # through `cmd.exe /d /c "<command>"`, where a path containing a space has no spelling that
 # survives. Refusing the directory now beats writing a hook that never fires.
-if ($target -match '\s') {
+$usesOmp = $args -contains '--harness=oh-my-pi' -or $args -contains '--harness=omp'
+$harnessIndex = [array]::IndexOf($args, '--harness')
+if ($harnessIndex -ge 0 -and $harnessIndex + 1 -lt $args.Count) {
+    $usesOmp = $args[$harnessIndex + 1] -in @('oh-my-pi', 'omp')
+}
+if ($target -match '\s' -and -not $usesOmp) {
     Die ("$prefix contains a space, and a hook command cannot name a path with one. " +
         "Set REMI_PREFIX to a directory without spaces: `$env:REMI_PREFIX = 'C:\remi\bin'")
 }
@@ -148,7 +153,7 @@ Say "installed $target"
 # told which harness. Saying so is better than configuring the wrong agent silently.
 if ($args.Count -eq 0) {
     Say 'installed, but no harness was configured.'
-    Die 'pass --harness claude-code or --harness codex, e.g. `--harness codex --check`'
+    Die 'pass --harness claude-code, codex or oh-my-pi, e.g. `--harness oh-my-pi --check`'
 }
 
 if (($env:PATH -split ';') -notcontains $prefix) {
