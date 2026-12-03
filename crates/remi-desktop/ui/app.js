@@ -21,6 +21,7 @@ let state = "idle";
 let hasApplied = false;
 let pack;
 let player;
+let switchSeq = 0;
 const tauri = window.__TAURI__;
 
 async function boot() {
@@ -35,13 +36,19 @@ async function boot() {
   // Subscribe *before* asking for the current pose. The other order has a gap: a state change
   // landing between the two would be emitted to nobody and then not be in the answer either.
   let receivedState = false;
-  let unlisten;
+  let unlistenState;
+  let unlistenSelect;
   try {
-    unlisten = await tauri?.event?.listen("pet://state", (event) => {
+    unlistenState = await tauri?.event?.listen("pet://state", (event) => {
       receivedState = true;
       applyPayload(event.payload);
     });
+    unlistenSelect = await tauri?.event?.listen("pet://select", (event) => {
+      switchPet(event.payload);
+    });
   } catch (err) {
+    unlistenState?.();
+    unlistenSelect?.();
     player.dispose();
     throw err;
   }
@@ -59,17 +66,62 @@ async function boot() {
 
   window.addEventListener("pagehide", (event) => {
     if (event.persisted) return;
-    unlisten?.();
-    player.dispose();
+    unlistenState?.();
+    unlistenSelect?.();
+    player?.dispose();
   });
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("contextmenu", onContextMenu);
   window.addEventListener("mouseup", onContextMenuMouseUp);
   window.addEventListener("blur", cancelContextMenu);
   window.addEventListener("pointercancel", cancelContextMenu);
-  // Handy from the webview inspector: `__remi.apply("proud")`, `__remi.setLive(false)`. The
-  // second is the only way to see the not-live treatment without staging a real connection drop.
-  window.__remi = { apply, setLive, states: STATES, get state() { return state; } };
+  // Handy from the webview inspector: `__remi.apply("proud")`, `__remi.setLive(false)`,
+  // `__remi.switchPet("closure")`.
+  window.__remi = { apply, setLive, switchPet, states: STATES, get state() { return state; } };
+}
+
+async function switchPet(requestedId) {
+  if (typeof requestedId !== "string" || !requestedId) return;
+  const seq = ++switchSeq;
+  if (requestedId === pack?.id) return;
+
+  const stage = document.createElement("div");
+  stage.className = "pet-stage";
+  root.appendChild(stage);
+  let nextPlayer;
+  try {
+    const nextPack = await loadPetPack({ requested: requestedId });
+    if (nextPack.id !== requestedId) {
+      throw new Error(`Pet "${requestedId}" is missing from the bundle`);
+    }
+    if (seq !== switchSeq) return;
+
+    nextPlayer = await mount(stage, nextPack.asset, nextPack.poses);
+    if (seq !== switchSeq) {
+      nextPlayer.dispose();
+      return;
+    }
+
+    nextPlayer.play(nextPack.poseFor(state), { transition: false });
+    for (const child of [...stage.children]) root.appendChild(child);
+    const prevPlayer = player;
+    pack = nextPack;
+    player = nextPlayer;
+    nextPlayer = null;
+    prevPlayer?.dispose();
+
+    tauri?.core?.invoke("set_pet", { id: nextPack.id }).catch((err) => {
+      console.error("could not save selected pet:", err);
+    });
+  } catch (err) {
+    nextPlayer?.dispose();
+    if (seq === switchSeq) {
+      console.error(err);
+      show(`Pet "${requestedId}": ${err.message}`, 8000);
+    }
+  } finally {
+    stage.remove();
+  }
 }
 
 /// Everything one `pet://state` carries: the pose, and whether that pose is still being heard.

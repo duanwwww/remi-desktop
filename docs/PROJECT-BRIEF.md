@@ -51,16 +51,16 @@ all seven are now genuine GIFs, and two were renamed since the 09-07 measurement
 
 ### 2.2 Spine asset ✅ — same character, same animations, better
 
-`assets/spine-asset/`, from the same bilibili author. **Confirmed visually 2026-09-08**
+`assets/pets/remi/`, from the same bilibili author. **Confirmed visually 2026-09-08**
 (via `tools/spine-viewer`) to contain *the same animations as the GIFs*, rendered
 noticeably smoother.
 
 | file | role |
 |---|---|
-| `Q蕾米.json` | skeleton + animation data — what a runtime consumes |
-| `leimi.atlas` + `leimi.png` | texture atlas, one 2048×790 page, straight alpha (no `pma`) |
-| `images/` (218 PNGs), `Q版蕾米.zip` | unpacked source parts; only needed to repack at higher res |
-| `Q蕾米.spine` | Spine **Editor** project file — opens only in the paid editor |
+| `spine/skeleton.json` | skeleton + animation data — what a runtime consumes |
+| `spine/leimi.atlas` + `spine/leimi.png` | texture atlas, one 2048×790 page, straight alpha (no `pma`) |
+| `source/images/` (218 PNGs), `Q版蕾米.zip` | unpacked source parts; only needed to repack at higher res |
+| `source/Q蕾米.spine` | Spine **Editor** project file — opens only in the paid editor |
 
 Exported from **Spine 4.2.43**. 257 bones, 199 slots, 222 attachments (144 of them meshes),
 **80 physics constraints** (hair, ribbons, earrings, wings), 6 IK, 35 transform.

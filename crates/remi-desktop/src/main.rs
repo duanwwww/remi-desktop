@@ -38,6 +38,12 @@ fn pet_selection(config: tauri::State<'_, Arc<Mutex<Config>>>) -> PetSelection {
     }
 }
 
+/// Persists the active pet after the webview has mounted and swapped to it.
+#[tauri::command]
+fn set_pet(app: tauri::AppHandle, id: String) {
+    menu::set_pet(&app, id);
+}
+
 /// Opens the session menu, which `ui/app.js` asks for when the pet is right-clicked. A webview
 /// cannot draw a native menu, so the gesture is JavaScript's and the menu is Rust's.
 ///
@@ -93,6 +99,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             pet_state,
             pet_selection,
+            set_pet,
             context_menu,
             change_size
         ])

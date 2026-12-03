@@ -17,6 +17,7 @@ tauri = { version = "2.11.5", features = [
 
 directories.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 tracing.workspace = true
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 
