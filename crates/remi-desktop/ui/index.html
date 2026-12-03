@@ -5,10 +5,8 @@
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
   #root { position: fixed; inset: 0; }
 
-  /* The renderer appends its own element — a canvas for spine, an <img> for gif — so style
-     whatever it is. `pointer-events: none` is not optional: the element is full-bleed, and
-     without it #root never sees the mousedown that starts a window drag (plan §5.1). */
-  #root > * {
+  /* The full-window canvas passes pointer events through to the draggable root. */
+  #root > canvas {
     position: absolute;
     inset: 0;
     display: block;
@@ -34,13 +32,9 @@
      Remi keeps moving in both, because grey and moving is more noticeable from across the room
      than frozen and coloured — and frozen is what this replaces: `offline` used to empty the
      animation track, which mixes the skeleton to its *setup* pose, a fully visible Remi standing
-     perfectly still.
-
-     Deliberately a rule on whatever the renderer appended rather than anything either renderer
-     does, so both get it for free and the three-function seam (plan §5.3) stays three
-     functions. */
-  body[data-live="false"] > #root > *,
-  body[data-state="offline"] > #root > * {
+     perfectly still. */
+  body[data-live="false"] > #root > canvas,
+  body[data-state="offline"] > #root > canvas {
     filter: grayscale(1);
     opacity: 0.45;
   }

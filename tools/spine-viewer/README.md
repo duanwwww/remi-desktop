@@ -1,15 +1,13 @@
 # spine-viewer
 
-Built to answer one question — **does `assets/spine-asset` already contain the animations we
-shipped as GIFs?** It does (see below). Keeping it around: it doubles as a working spike of
-the `rusty_spine` + egui fallback render path.
+Preview the animations in `assets/spine-asset` with Spine 4.2.
 
 Two independent viewers, so a disagreement tells you where the fault is:
 
 | | what it is | trust |
 |---|---|---|
 | **Rust** (`src/main.rs`) | macroquad + `rusty_spine` (official Spine 4.2 C runtime) | ✅ confirmed working on macOS 2026-09-08 |
-| **Web** (`web/index.html`) | the official `spine-player` widget, vendored | battle-tested; also shows the GIF side by side |
+| **Web** (`web/index.html`) | the official `spine-player` widget, vendored | reference renderer |
 
 If they ever disagree, the web one is right — it's Esoteric's own player, not my drawing code.
 
@@ -21,9 +19,8 @@ python3 -m http.server 8000
 # open http://localhost:8000/tools/spine-viewer/web/
 ```
 
-Spine on the left with an animation picker, the matching GIF on the right, shared
-backdrop toggle (checker / dark / light / magenta). `file://` will **not** work —
-the runtime fetches the atlas and hits CORS.
+Pick an animation and a backdrop (checker, dark, light, or magenta). Serve the page over
+HTTP so the runtime can fetch the atlas and textures.
 
 ## Run the Rust one
 
@@ -50,41 +47,18 @@ Verified by loading the file with the real runtime, not by reading JSON:
   draws everything with normal alpha, so `light` will look slightly flat there.
   The web player handles it correctly.
 
-### Animations vs. GIFs — RESOLVED ✅ (2026-09-08)
+### Animations
 
-Watched in this viewer: **the Spine asset contains the same animations as the GIFs**, and
-plays them noticeably smoother. Content descriptions below are the user's, from watching.
+The fourth column gives each animation's use in the desktop pet.
 
 | animation | duration | content | PetState |
 |---|---|---|---|
-| `a` | 4.00 s | read / idle | `Viewing` |
-| `a_win` | 5.27 s | read / idle **with a pen** — reads as picking the pen up | `Idle` |
+| `a` | 4.00 s | read / idle | `Idle`, `Offline`, `Background` |
+| `a_win` | 5.27 s | read / idle with a pen | `Viewing` |
 | `b` | 5.33 s | thinking, with pen | `Thinking` |
 | `c` | 2.00 s | pride | `Proud` |
-| `d` | 2.13 s | writing, continuous | `Writing` |
-| `d_win` | 1.07 s | writing intermittently — starts writing, returns to `a_win` | transition |
+| `d` | 2.13 s | writing, continuous | `Writing`, `Replying` |
+| `d_win` | 1.07 s | writing intermittently | — |
 | `e` | 5.33 s | **waiting for input**, with pen | `WaitingForInput` |
-| `light` | 1.27 s | reading without pen; book glows yellow, glow falls on her face | flavour |
+| `light` | 1.27 s | book glow | `Background` (layered over `a`) |
 | `0` | 0 s | empty setup pose — never play it | — |
-
-Every `PetState` is covered. The `_win` animations are transitions, which the GIF path
-can't do smoothly. See `docs/PROJECT-BRIEF.md` §2.2 and §11.
-
-Two things the duration arithmetic got wrong, for the record: `04thinking` (41f / 2.74 s)
-matches no Spine duration yet is clearly `b`, and `01writing` / `02write-to-view` share a
-duration but are `d` and `d_win`. Frame-count matching was a weak signal; watching was not.
-
-### `07other-to-view.gif` is not a GIF
-
-It's a saved GitHub HTML page (`</html>` at EOF), 222 KB, from:
-
-```
-HanaAyane/remielle-codex-pet — gif/3.gif @ 7a86d4d
-```
-
-The raw blob was never downloaded. Fix with the `raw.githubusercontent.com` URL, or
-re-export it from Spine if the animation turns out to live in this asset. That repo
-is presumably where the other six came from too.
-
-Note `docs/PROJECT-BRIEF.md` §2 is also stale: it lists six GIFs and calls one
-`02write-to-pause.gif`, but the file is `02write-to-view.gif`.
