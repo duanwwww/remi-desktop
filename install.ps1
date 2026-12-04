@@ -93,12 +93,7 @@ function Assert-Checksum($file, $asset, $sumsFile) {
 # The install directory ends up inside a hook command line, and Codex runs its Windows override
 # through `cmd.exe /d /c "<command>"`, where a path containing a space has no spelling that
 # survives. Refusing the directory now beats writing a hook that never fires.
-$usesOmp = $args -contains '--harness=oh-my-pi' -or $args -contains '--harness=omp'
-$harnessIndex = [array]::IndexOf($args, '--harness')
-if ($harnessIndex -ge 0 -and $harnessIndex + 1 -lt $args.Count) {
-    $usesOmp = $args[$harnessIndex + 1] -in @('oh-my-pi', 'omp')
-}
-if ($target -match '\s' -and -not $usesOmp) {
+if ($target -match '\s') {
     Die ("$prefix contains a space, and a hook command cannot name a path with one. " +
         "Set REMI_PREFIX to a directory without spaces: `$env:REMI_PREFIX = 'C:\remi\bin'")
 }

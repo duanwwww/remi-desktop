@@ -50,13 +50,13 @@ Replace `claude-code` with `codex` for Codex or `oh-my-pi` for Oh My Pi. The ins
 
 The Windows installer verifies the download against `SHASUMS256.txt` and installs `%USERPROFILE%\.local\bin\remi-hook.exe`. The binary is x86_64; ARM64 machines run it under emulation. Claude Code hooks currently do not work on Windows; use Codex or Oh My Pi there. Pass `--harness oh-my-pi` to configure OMP.
 
-For Codex, keep a manually installed Windows binary named `remi-hook.exe` and put it in a path **without spaces**. If your user profile path contains spaces, set something like `$env:REMI_PREFIX = 'C:\remi\bin'` before running the installer. Codex's Windows hook runner cannot launch the hook from a path containing spaces.
+Keep a manually installed Windows binary named `remi-hook.exe` and put it in a path **without spaces**. If your user profile path contains spaces, set something like `$env:REMI_PREFIX = 'C:\remi\bin'` before running the installer. Codex's Windows hook runner cannot launch the hook from a path containing spaces.
 
 Both scripts accept `REMI_VERSION` to select a release tag, `REMI_REPO` to download from a fork, `REMI_PREFIX` to change the installation directory, and `REMI_HOOK_BIN` to install a local binary. Keep the default `~/.local/bin` location on remote hosts: the desktop app looks for the hook there over SSH.
 
 **After setup:** restart your agent to load the hooks. Claude Code setup merges Remi's hooks into `~/.claude/settings.json`. Codex setup merges into `$CODEX_HOME/hooks.json` (default `~/.codex/hooks.json`), preserving `config.toml` and `notify`; restart Codex, then use **`/hooks` in the CLI to review and trust the Remi hooks**. `check` verifies the configuration file, not that trust decision. Desktop and IDE clients must load the same `CODEX_HOME` configuration. Setup preserves other hooks and keeps a `.bak` of changed configuration files.
 
-Oh My Pi setup installs `remi-desktop.ts` under `~/.omp/agent/extensions`. Run setup with the same environment as `omp` if you use `PI_CONFIG_DIR`, `PI_CODING_AGENT_DIR`, or a named profile (set `OMP_PROFILE` to the name passed to `omp --profile`). Restart OMP to load it. The extension launches the binary directly, including from paths with spaces.
+Oh My Pi setup installs `remi-desktop.ts` under `~/.omp/agent/extensions`. Run setup with the same environment as `omp` if you use `PI_CONFIG_DIR`, `PI_CODING_AGENT_DIR`, or a named profile (set `OMP_PROFILE` to the name passed to `omp --profile`). Restart OMP to load it.
 
 #### Basic usage
 
@@ -146,7 +146,7 @@ cargo install --path crates/remi-hook --locked --root "$env:USERPROFILE\.local"
 & "$env:USERPROFILE\.local\bin\remi-hook.exe" setup --harness codex --check
 ```
 
-For Codex the Windows installation path must still contain no spaces. If needed, use `--root C:\remi` and run `C:\remi\bin\remi-hook.exe` instead. Restart your agent and complete the hook setup steps above after installing from source too.
+The Windows installation path must still contain no spaces. If needed, use `--root C:\remi` and run `C:\remi\bin\remi-hook.exe` instead. Restart your agent and complete the hook setup steps above after installing from source too.
 
 The frontend has **no build step**: static files and ES modules under `crates/remi-desktop/ui/`, with `spine-webgl` vendored. `build.rs` stages the Spine art into `ui/assets/` on every build.
 
